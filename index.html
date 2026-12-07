@@ -37,7 +37,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 /* home */
 .home-title{text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,64px);line-height:1;margin:6px 0 0;text-wrap:balance}
 .home-sub{text-align:center;font-size:clamp(18px,2.4vw,24px);color:var(--ink-soft);margin:0}
-.picks{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-content:center;overflow:auto;max-width:1100px;width:100%;margin:0 auto}
+.picks{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-content:center;align-content:safe center;overflow:auto;max-width:1100px;width:100%;margin:0 auto}
 .pick{background:var(--card);border-radius:28px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;
   box-shadow:0 8px 0 var(--sky-deep);transition:transform .15s}
 .pick:active{transform:translateY(6px);box-shadow:0 2px 0 var(--sky-deep)}
@@ -195,6 +195,34 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .sticker-pop .pop-card svg{width:min(34vw,34vh);height:min(34vw,34vh)}
 .sticker-pop .pop-card b{font-family:var(--display);font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1}
 .sticker-pop .pop-title{font-family:var(--display);font-weight:800;font-size:clamp(22px,3vw,30px);color:var(--go-deep)}
+/* Build a Sentence */
+.bs-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,16px);width:100%;height:100%;padding-top:20px;box-sizing:border-box}
+.bs-scene{flex:1 1 0;min-height:60px;width:100%;display:flex;justify-content:center;align-items:center;padding:0}
+.bs-scene svg{height:100%;max-height:min(100%,40vh);width:auto;max-width:100%;display:block}
+.bs-scene.hop svg{animation:hop .6s ease-in-out}
+.bs-slots{display:flex;align-items:stretch;justify-content:center;gap:clamp(4px,.8vw,8px);max-width:100%;flex:none}
+.bslot,.bt{width:clamp(74px,14vw,180px);min-height:clamp(92px,17vh,150px);border-radius:20px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;flex:none}
+.bslot{border:4px dashed var(--bd);background:#fff;transition:background .2s,transform .2s}
+.bslot .q{font-family:var(--display);font-weight:800;font-size:clamp(18px,2.4vw,28px);color:var(--tx)}
+.bslot.now{background:var(--bg);border-width:5px;animation:pulse 1.2s ease-in-out infinite}
+.bslot.filled{border-style:solid;background:var(--bg);box-shadow:0 5px 0 var(--bd)}
+.bslot.lit{background:var(--sun);transform:translateY(-5px)}
+.b-arrow{align-self:center;width:clamp(12px,1.6vw,22px);flex:none;display:block}
+.b-arrow svg{width:100%;height:auto;display:block}
+.bs-tiles{display:flex;gap:clamp(8px,1.4vw,16px);justify-content:center;flex-wrap:wrap;min-height:clamp(92px,17vh,150px);flex:none;max-width:100%}
+.bt{background:var(--bg);border:4px solid var(--bd);box-shadow:0 6px 0 var(--bd);transition:transform .15s}
+.bt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--bd)}
+.bt.used{visibility:hidden}
+.bs-tiles.gone{display:none}
+.bt.nope{animation:wiggle .5s}
+.bt.hint{animation:pulse .8s ease-in-out infinite;outline:6px solid var(--sun);outline-offset:3px}
+.bt svg,.bslot svg{width:auto;height:clamp(38px,8vh,70px);max-width:90%;display:block;pointer-events:none}
+.bt b,.bslot b{font-family:var(--display);font-weight:800;font-size:clamp(18px,2.5vw,32px);line-height:1.05;text-align:center;pointer-events:none}
+.b-fly{position:fixed;z-index:22;pointer-events:none;transition:transform .45s cubic-bezier(.4,0,.3,1)}
+.chip.wt{background:var(--bg);box-shadow:0 5px 0 var(--bd);font-size:clamp(28px,4.4vw,50px)}
+.chip.wt.blank{color:transparent;box-shadow:inset 0 0 0 4px var(--bd)}
+.chip.wt.lit{background:var(--sun)}
+@media (max-width:700px){.b-arrow{display:none}.bslot,.bt{width:clamp(64px,20vw,120px);min-height:76px}.bt svg,.bslot svg{height:32px}.bt b,.bslot b{font-size:15px}}
 @keyframes chew{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.94) scaleX(1.03)}}
 @keyframes drop{from{transform:translateY(-120%) scale(.9);opacity:0}to{transform:none;opacity:1}}
 @keyframes hop{0%,100%{transform:none}40%{transform:translateY(-22px)}70%{transform:translateY(4px)}}
@@ -403,19 +431,19 @@ function lightChips(){
 /* Try first: for words he already knows, the game asks a question and waits for him
    to answer on his own. If he needs help, the words show and the game says them. */
 var KNOWN_N=2;
-var ASKQ={count:"How many blocks?",face:"What did you pick?",match:"What did you find?",feed:"What do you want?",sort:"What color is it?"};
+var ASKQ={build:"What is happening?",count:"How many blocks?",face:"What did you pick?",match:"What did you find?",feed:"What do you want?",sort:"What color is it?"};
 function tryFirstFor(phrase){
   if(S.help==="always")return false;
   if(S.help==="try")return true;
   return ((S.known||{})[clipKey(phrase)]||0)>=KNOWN_N;
 }
-function chipsHTML(phrase,blank){return phrase.replace(/[.!?,]/g,"").split(" ").map(function(w){return '<span class="chip'+(blank?' blank':'')+'">'+w+'</span>';}).join("");}
+function chipsHTML(phrase,blank,cols){return phrase.replace(/[.!?,]/g,"").split(" ").map(function(w,i){var c=cols&&cols[i]&&WT[cols[i]];return '<span class="chip'+(blank?' blank':'')+(c?' wt" style="--bg:'+c.bg+';--bd:'+c.bd:'')+'">'+w+'</span>';}).join("");}
 function prompt(phrase,lead,o){
   o=o||{}; clearTimeout(talk.revealT);
   var first=tryFirstFor(phrase);
-  talk.phrase=phrase; talk.ready=true; talk.revealed=!first; talk.self=first;
+  talk.phrase=phrase; talk.colors=o.colors||null; talk.ready=true; talk.revealed=!first; talk.self=first;
   var t=document.getElementById("talk");
-  t.innerHTML='<button class="hear" id="hear" aria-label="Help me say it">'+IC.speak+'</button><div class="phrase">'+chipsHTML(phrase,first)+'</div><div class="your-turn">'+(first?"Your turn! What do you say?":"Your turn!")+'</div>';
+  t.innerHTML='<button class="hear" id="hear" aria-label="Help me say it">'+IC.speak+'</button><div class="phrase">'+chipsHTML(phrase,first,talk.colors)+'</div><div class="your-turn">'+(first?"Your turn! What do you say?":"Your turn!")+'</div>';
   document.getElementById("said").disabled=false;
   if(first){
     var q=o.asked?wait(200):say(o.ask||ASKQ[mode]||"What do you say?");
@@ -427,7 +455,7 @@ function reveal(){
   clearTimeout(talk.revealT);
   if(!talk.ready||talk.revealed)return;
   talk.revealed=true; talk.self=false; micStop();
-  var ph=document.querySelector("#talk .phrase"); if(ph)ph.innerHTML=chipsHTML(talk.phrase,false);
+  var ph=document.querySelector("#talk .phrase"); if(ph)ph.innerHTML=chipsHTML(talk.phrase,false,talk.colors);
   var yt=document.querySelector("#talk .your-turn"); if(yt)yt.textContent="Let's say it together!";
   modelPhrase().then(function(){ micListen(); });
 }
@@ -495,7 +523,8 @@ function home(){
   app.innerHTML='<div class="screen">'+topBar()+
     '<h1 class="home-title">Brendan\'s Talk Time</h1><p class="home-sub">Pick a game. <b>'+(Math.min(S.stickers||0,STICKERS.length)>=STICKERS.length?'You have every sticker!':(10-S.stars%10)+' more '+((10-S.stars%10)===1?'star':'stars')+' for a new sticker!')+'</b></p>'+
     '<div class="picks">'+
-      '<button class="pick" data-act="count">'+BLOCKS_ART+'<b>Count and Say</b>'+lvlBadge("count")+'<span>Stack blocks, say the number</span></button>'+
+      '<button class="pick" data-act="build"><svg viewBox="0 0 240 180" aria-hidden="true"><rect width="240" height="180" rx="24" fill="#E6F3F7"/>'+'<rect x="10" y="44" width="66" height="92" rx="12" fill="#FFE3CC" stroke="#E8792B" stroke-width="4"/><svg x="14" y="50" width="58" height="66" viewBox="0 0 300 340">'+feedMokoSVG(false)+'</svg>'+'<rect x="87" y="44" width="66" height="92" rx="12" fill="#FFF3BF" stroke="#D9A800" stroke-width="4"/><svg x="95" y="58" width="50" height="50" viewBox="0 0 100 100">'+verbArt("eats")+'</svg>'+'<rect x="164" y="44" width="66" height="92" rx="12" fill="#DDF3E8" stroke="#2E9E6A" stroke-width="4"/><svg x="172" y="58" width="50" height="50" viewBox="0 0 100 100">'+strip(ICON("cookie"))+'</svg>'+'<g font-family="Baloo 2, sans-serif" font-weight="800" font-size="17" fill="#1F3B4D" text-anchor="middle"><text x="43" y="128">Moko</text><text x="120" y="128">eats</text><text x="197" y="128">cookie</text></g></svg><b>Build a Sentence</b>'+lvlBadge("build")+'<span>Put the words in order</span></button>'+
+            '<button class="pick" data-act="count">'+BLOCKS_ART+'<b>Count and Say</b>'+lvlBadge("count")+'<span>Stack blocks, say the number</span></button>'+
       '<button class="pick" data-act="face"><svg viewBox="'+FACE_VB+'" aria-hidden="true">'+mokoSVG({eyes:0,nose:1,mouth:0,hat:1,shoes:0})+'</svg><b>Silly Face</b><span>Pick a part, say it, it pops on</span></button>'+
       '<button class="pick" data-act="match"><svg viewBox="0 0 240 180" aria-hidden="true"><rect width="240" height="180" rx="24" fill="#E6F3F7"/><rect x="28" y="30" width="84" height="120" rx="14" fill="#fff" stroke="#3BB08A" stroke-width="5"/><rect x="128" y="30" width="84" height="120" rx="14" fill="#fff" stroke="#3BB08A" stroke-width="5"/><g transform="translate(35,55) scale(.7)">'+ICON("apple")+'</g><g transform="translate(135,55) scale(.7)">'+ICON("apple")+'</g></svg><b>Match and Name</b>'+lvlBadge("match")+'<span>Find two the same, say the word</span></button>'+
       '<button class="pick" data-act="feed"><svg viewBox="0 0 300 340" aria-hidden="true">'+feedMokoSVG(true)+'<g transform="translate(200,40) scale(.9)">'+ICON("cookie")+'</g></svg><b>Feed Moko</b>'+lvlBadge("feed")+'<span>Moko asks, he answers</span></button>'+
@@ -729,7 +758,7 @@ function plural(w){return w==="fish"?"fish":w+"s";}
 
 /* ---------- growing difficulty ---------- */
 // Each game keeps its own level. A clean round (few skips) moves it up one step.
-var GROW={count:[3,5,10,20],match:[2,3,4,6,8],sort:[{colors:2,items:4},{colors:3,items:6},{colors:4,items:8},{colors:4,items:10}],feed:[{choices:2,meal:4},{choices:3,meal:5},{choices:4,meal:6},{choices:6,meal:7}],ask:[0,1,2,3]};
+var GROW={build:[{len:2,extra:0},{len:3,extra:0},{len:3,extra:1},{len:4,extra:0},{len:4,extra:2}],count:[3,5,10,20],match:[2,3,4,6,8],sort:[{colors:2,items:4},{colors:3,items:6},{colors:4,items:8},{colors:4,items:10}],feed:[{choices:2,meal:4},{choices:3,meal:5},{choices:4,meal:6},{choices:6,meal:7}],ask:[0,1,2,3]};
 function gl(game){var L=(S.lv&&S.lv[game])||0; return Math.min(L,GROW[game].length-1);}
 function levelUp(game,skips){
   // returns true when the game moved up a step
@@ -1079,6 +1108,230 @@ function askNext(){
   return bigParty(more?"Level up!":"Great talking!").then(function(){ if(mode==="ask")askRound(false); });
 }
 
+/* ---------- BUILD A SENTENCE: put picture word tiles in order (who + doing + what + where) ---------- */
+// Word types have the same colors many speech therapists use (Colourful Semantics):
+// who = orange, doing = yellow, what = green, where = blue. The next empty box glows, and only the
+// right tile goes in it, so he never builds a wrong sentence (errorless). A wrong tap just wiggles
+// and the right tile lights up.
+var WT={who:{q:"Who?",bg:"#FFE3CC",bd:"#E8792B",tx:"#B5530F"},doing:{q:"Doing?",bg:"#FFF3BF",bd:"#D9A800",tx:"#7A6000"},what:{q:"What?",bg:"#DDF3E8",bd:"#2E9E6A",tx:"#1F7D52"},where:{q:"Where?",bg:"#DCEBFA",bd:"#3E8EDE",tx:"#2563A8"}};
+var B_WHO=[{w:"Moko",id:"moko"},{w:"The cat",id:"cat"},{w:"The duck",id:"duck"}];
+var B_DO1=[{w:"eats",id:"eats"},{w:"sleeps",id:"sleeps"},{w:"jumps",id:"jumps"},{w:"swims",id:"swims"},{w:"sings",id:"sings"}];
+var B_DO2=[{w:"eats",base:"eat",id:"eats",obj:["apple","banana","cookie","carrot","grapes","cheese"]},
+  {w:"sees",base:"see",id:"sees",obj:["rocket","rainbow","star","balloon","fish","flower","sun","moon"]},
+  {w:"has",base:"have",id:"has",obj:["ball","balloon","present","flower"]},
+  {w:"kicks",base:"kick",id:"kicks",obj:["ball"]},
+  {w:"drives",base:"drive",id:"drives",obj:["car","train","boat"]},
+  {w:"hugs",base:"hug",id:"hugs",obj:["tree","cat","duck","present"]}];
+var B_OBJ={apple:"an apple",banana:"a banana",cookie:"a cookie",carrot:"a carrot",grapes:"grapes",cheese:"cheese",rocket:"a rocket",rainbow:"a rainbow",star:"a star",balloon:"a balloon",fish:"a fish",flower:"a flower",sun:"the sun",moon:"the moon",ball:"a ball",present:"a present",car:"a car",train:"a train",boat:"a boat",tree:"a tree",cat:"the cat",duck:"the duck"};
+var B_WHERE=[{w:"under the tree",id:"tree"},{w:"on the moon",id:"moon"},{w:"on a boat",id:"boat"},{w:"at home",id:"house"}];
+var INK='stroke="#1F3B4D" stroke-width="3" stroke-linejoin="round"';
+function verbArt(id){
+  switch(id){
+    case "eats": return '<circle cx="50" cy="50" r="42" fill="#FFD9A8" '+INK+'/><circle cx="35" cy="36" r="5" fill="#1F3B4D"/><circle cx="65" cy="36" r="5" fill="#1F3B4D"/><path d="M26 54 Q50 94 74 54Z" fill="#7A2E3A" '+INK+'/><ellipse cx="50" cy="72" rx="11" ry="6" fill="#F08AA0"/>';
+    case "sleeps": return '<circle cx="40" cy="58" r="32" fill="#FFD9A8" '+INK+'/><path d="M24 56 Q30 63 36 56 M44 56 Q50 63 56 56" stroke="#1F3B4D" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M34 74 Q40 78 46 74" stroke="#1F3B4D" stroke-width="3" fill="none" stroke-linecap="round"/><text x="68" y="40" font-family="Baloo 2,sans-serif" font-weight="800" font-size="30" fill="#3E8EDE">Z</text><text x="84" y="20" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#3E8EDE">z</text>';
+    case "jumps": return '<path d="M6 92 H94" stroke="#8B5A2B" stroke-width="5" stroke-linecap="round"/><path d="M14 84 Q38 0 74 66" fill="none" stroke="#1F3B4D" stroke-width="7" stroke-linecap="round"/><path d="M60 64 L76 72 L82 54" fill="none" stroke="#1F3B4D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+    case "swims": return '<g fill="none" stroke="#3E8EDE" stroke-width="8" stroke-linecap="round"><path d="M8 32 Q20 20 32 32 T56 32 T80 32 T96 30"/><path d="M8 54 Q20 42 32 54 T56 54 T80 54 T96 52"/><path d="M8 76 Q20 64 32 76 T56 76 T80 76 T96 74"/></g>';
+    case "sings": return '<g fill="#8E6BD8" '+INK+'><ellipse cx="30" cy="78" rx="14" ry="10"/><ellipse cx="74" cy="68" rx="14" ry="10"/></g><path d="M43 76 V22 L87 12 V66" fill="none" stroke="#1F3B4D" stroke-width="6" stroke-linejoin="round"/><path d="M43 34 L87 24" stroke="#1F3B4D" stroke-width="6"/>';
+    case "sees": return '<path d="M4 50 Q50 4 96 50 Q50 96 4 50Z" fill="#fff" stroke="#1F3B4D" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="19" fill="#3E8EDE" '+INK+'/><circle cx="50" cy="50" r="8" fill="#1F3B4D"/><circle cx="57" cy="43" r="4" fill="#fff"/>';
+    case "has": return '<g fill="#FFD9A8" '+INK+'><rect x="28" y="18" width="13" height="44" rx="6.5"/><rect x="42" y="10" width="13" height="50" rx="6.5"/><rect x="56" y="12" width="13" height="48" rx="6.5"/><rect x="70" y="20" width="13" height="42" rx="6.5"/><path d="M26 76 Q10 56 6 62 Q4 70 26 90Z"/><path d="M26 48 L84 48 L84 64 Q82 94 54 94 Q28 94 26 70Z"/></g>';
+    case "kicks": return '<path d="M8 72 Q6 46 32 46 Q44 46 50 58 Q62 62 64 74 L64 82 L10 82Z" fill="#E85D5D" '+INK+'/><path d="M10 76 H64" stroke="#fff" stroke-width="4"/><path d="M72 40 L92 30 M74 58 L96 56 M72 76 L92 84" stroke="#1F3B4D" stroke-width="5" stroke-linecap="round"/>';
+    case "drives": return '<circle cx="50" cy="50" r="38" fill="none" stroke="#1F3B4D" stroke-width="10"/><circle cx="50" cy="50" r="11" fill="#1F3B4D"/><path d="M14 46 L40 49 M86 46 L60 49 M50 61 V88" stroke="#1F3B4D" stroke-width="9" stroke-linecap="round"/>';
+    case "hugs": return '<path d="M50 84 C20 64 14 44 26 32 C36 22 48 28 50 38 C52 28 64 22 74 32 C86 44 80 64 50 84Z" fill="#F08AA0" '+INK+'/><path d="M8 40 Q4 82 50 93 Q96 82 92 40" fill="none" stroke="#E8792B" stroke-width="9" stroke-linecap="round"/>';
+    case "house": return '<rect x="22" y="46" width="56" height="46" fill="#F2E3C6" '+INK+'/><path d="M10 52 L50 14 L90 52Z" fill="#E85D5D" '+INK+'/><rect x="43" y="64" width="15" height="28" fill="#8B5A2B" '+INK+'/><rect x="28" y="56" width="11" height="11" fill="#9ED8F0" stroke="#1F3B4D" stroke-width="2"/><rect x="62" y="56" width="11" height="11" fill="#9ED8F0" stroke="#1F3B4D" stroke-width="2"/>';
+  }
+  return "";
+}
+function svgBox(inner,x,y,w,hh,vb){return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" viewBox="'+(vb||"0 0 100 100")+'">'+inner+'</svg>';}
+function strip(svg){return svg.replace(/<svg[^>]*>|<\/svg>/g,"");}
+function tilePic(p){
+  if(p.t==="who"&&p.id==="moko")return '<svg viewBox="0 0 300 340" aria-hidden="true">'+feedMokoSVG(false)+'</svg>';
+  if(p.t==="doing")return '<svg viewBox="0 0 100 100" aria-hidden="true">'+verbArt(p.id)+'</svg>';
+  if(p.t==="where"&&p.id==="house")return '<svg viewBox="0 0 100 100" aria-hidden="true">'+verbArt("house")+'</svg>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+strip(ICON(p.id))+'</svg>';
+}
+function tileInner(p){return tilePic(p)+'<b>'+p.w+'</b>';}
+function wtStyle(t){return '--bg:'+WT[t].bg+';--bd:'+WT[t].bd+';--tx:'+WT[t].tx;}
+function bAgent(id,x,y,sz,hungry){
+  if(id==="moko")return svgBox(feedMokoSVG(!!hungry),x,y,sz,Math.round(sz*340/300),"0 0 300 340");
+  return svgBox(strip(ICON(id)),x,y,sz,sz);
+}
+function bBadge(id,cx,cy){return '<circle cx="'+cx+'" cy="'+cy+'" r="31" fill="#FFF3BF" stroke="#D9A800" stroke-width="4"/>'+svgBox(verbArt(id),cx-22,cy-22,44,44);}
+function bScene(s){
+  var P=s.parts, who=P[0].id, vb=P[1].id, obj=P[2]&&P[2].id, wh=P[3]&&P[3].id, o="", foot=186;
+  var sky='<rect width="360" height="200" fill="#E6F3F7"/>', grass='<rect y="172" width="360" height="28" fill="#8FD18A"/>';
+  if(wh==="moon"){
+    o+='<rect width="360" height="200" fill="#26344F"/>';
+    [[30,30],[90,16],[300,28],[250,60],[150,20],[340,90]].forEach(function(q){o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="#FFF6DF"/>';});
+    o+='<ellipse cx="180" cy="240" rx="260" ry="72" fill="#D5D9DE" '+INK+'/><ellipse cx="70" cy="186" rx="18" ry="6" fill="#B9BFC7"/><ellipse cx="290" cy="184" rx="22" ry="7" fill="#B9BFC7"/>';
+  }else if(wh==="tree"){
+    o+=sky+grass+'<rect x="10" y="40" width="26" height="140" fill="#8B5A2B" '+INK+'/><rect x="324" y="40" width="26" height="140" fill="#8B5A2B" '+INK+'/>'+
+      '<ellipse cx="180" cy="14" rx="200" ry="46" fill="#3BB08A" '+INK+'/><circle cx="60" cy="30" r="30" fill="#3BB08A" '+INK+'/><circle cx="300" cy="30" r="30" fill="#3BB08A" '+INK+'/>';
+  }else if(wh==="boat"){
+    o+=sky+'<rect y="166" width="360" height="34" fill="#3E8EDE"/><path d="M8 150 L352 150 L318 190 L42 190Z" fill="#B57B47" '+INK+'/>'; foot=152;
+  }else if(wh==="house"){
+    o+='<rect width="360" height="200" fill="#F6E7CF"/><rect y="172" width="360" height="28" fill="#C89B6D"/><rect x="292" y="10" width="54" height="46" rx="4" fill="#9ED8F0" '+INK+'/><path d="M319 10 V56 M292 33 H346" stroke="#1F3B4D" stroke-width="3"/>';
+  }else o+=sky+grass;
+  if(!obj){
+    // two words: the animal in the middle, the action shown around it
+    var sz=128, hh=who==="moko"?Math.round(sz*340/300):sz, x=96, y=foot-hh+(who==="moko"?0:10);
+    if(vb==="jumps"){y-=34; o+='<path d="M110 186 Q160 166 210 186 M126 194 Q160 180 194 194" stroke="#1F3B4D" stroke-width="4" fill="none" stroke-linecap="round"/>';}
+    o+=bAgent(who,x,y,sz,vb==="eats");
+    if(vb==="eats")o+=svgBox(strip(ICON("cookie")),x+sz*0.62,y+hh*0.55,44,44);
+    if(vb==="swims")o+='<path d="M60 150 Q80 138 100 150 T140 150 T180 150 T220 150 T260 150 L260 200 L60 200Z" fill="#3E8EDE" opacity=".88"/>';
+    if(vb==="sleeps")o+='<text x="210" y="70" font-family="Baloo 2,sans-serif" font-weight="800" font-size="40" fill="#3E8EDE">Z</text><text x="236" y="42" font-family="Baloo 2,sans-serif" font-weight="800" font-size="28" fill="#3E8EDE">z</text>';
+    if(vb==="sings")o+=svgBox(verbArt("sings"),214,40,46,46);
+    o+=bBadge(vb,300,64);
+  }else{
+    var ah=who==="moko"?136:120;
+    o+=bAgent(who,34,foot-ah+(who==="moko"?0:8),120,vb==="eats");
+    o+=svgBox(strip(ICON(obj)),210,foot-112,104,104);
+    o+=bBadge(vb,180,wh==="tree"?92:58);
+  }
+  return '<svg viewBox="0 0 360 200" role="img" aria-label="'+s.text+'"><defs><clipPath id="bclip"><rect width="360" height="200" rx="22"/></clipPath></defs><g clip-path="url(#bclip)">'+o+'</g></svg>';
+}
+function bText(parts){var s=parts.map(function(p){return p.w;}).join(" "); return s.charAt(0).toUpperCase()+s.slice(1)+".";}
+function bMake(len){
+  var who=pickOne(B_WHO), parts=[{t:"who",w:who.w,id:who.id}], v, o, tries=0;
+  if(len<=2){ v=pickOne(B_DO1); parts.push({t:"doing",w:v.w,id:v.id}); }
+  else{
+    do{ v=pickOne(B_DO2); o=pickOne(v.obj); tries++; }while(o===who.id&&tries<40);
+    parts.push({t:"doing",w:v.w,id:v.id},{t:"what",w:B_OBJ[o],id:o});
+    if(len>=4){ var ok=B_WHERE.filter(function(x){return x.id!==o&&!(v.id==="drives"&&x.id==="boat");}); var wh=pickOne(ok); parts.push({t:"where",w:wh.w,id:wh.id}); }
+  }
+  return {parts:parts,v:v,text:bText(parts)};
+}
+function bExtras(s,n){
+  var P=s.parts, out=[], order=["what","who","doing","where"].filter(function(t){return P.some(function(p){return p.t===t;});});
+  for(var i=0;i<n;i++){
+    var t=order[i%order.length], used=P.concat(out).map(function(p){return p.id;}), pool;
+    if(t==="who")pool=B_WHO;
+    else if(t==="doing")pool=P.length===2?B_DO1:B_DO2;
+    else if(t==="what")pool=Object.keys(B_OBJ).filter(function(k){return k!=="cat"&&k!=="duck";}).map(function(k){return {w:B_OBJ[k],id:k};});
+    else pool=B_WHERE;
+    pool=pool.filter(function(x){return used.indexOf(x.id)<0;});
+    if(pool.length){var x=pickOne(pool); out.push({t:t,w:x.w,id:x.id});}
+  }
+  return out;
+}
+function bColors(s){var c=[]; s.parts.forEach(function(p){p.w.split(" ").forEach(function(){c.push(p.t);});}); return c;}
+var BD={s:null,tiles:[],next:0,miss:0,skips:0,round:0,busy:false,done:false,hintT:0};
+function bLive(s){return mode==="build"&&BD.s===s;}
+function buildGame(){
+  stopAll(); mode="build"; BD.round=0; BD.skips=0;
+  app.innerHTML='<div class="screen">'+topBar()+'<div class="stage" id="stage"></div>'+talkHTML()+'</div>';
+  buildRound(true);
+}
+function buildRound(first){
+  clearTimeout(BD.hintT);
+  var G=GROW.build[gl("build")], s=bMake(G.len);
+  var tiles=s.parts.map(function(p,i){return {p:p,slot:i,used:false};}).concat(bExtras(s,G.extra).map(function(p){return {p:p,slot:-1,used:false};}));
+  var mixed=tiles, n=0; do{mixed=shuffle(tiles); n++;}while(n<8&&mixed.every(function(t,i){return t.slot===i;}));
+  BD.s=s; BD.tiles=mixed; BD.next=0; BD.miss=0; BD.busy=true; BD.done=false;
+  var stage=document.getElementById("stage"); if(!stage)return;
+  var slots=s.parts.map(function(p,i){return (i?'<i class="b-arrow" aria-hidden="true"><svg viewBox="0 0 20 30"><path d="M4 4 L16 15 L4 26" fill="none" stroke="#9FB8C4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>':'')+
+    '<button class="bslot" data-slot="'+i+'" style="'+wtStyle(p.t)+'" aria-label="'+WT[p.t].q+'"><span class="q">'+WT[p.t].q+'</span></button>';}).join("");
+  stage.innerHTML=progressHTML(BD.round,5)+'<div class="bs-wrap"><button class="bs-scene" data-act="bSay" aria-label="Say the sentence">'+bScene(s)+'</button>'+
+    '<div class="bs-slots" id="bSlots">'+slots+'</div>'+
+    '<div class="bs-tiles" id="bTiles">'+BD.tiles.map(function(t,k){return '<button class="bt" data-tile="'+k+'" style="'+wtStyle(t.p.t)+'">'+tileInner(t.p)+'</button>';}).join("")+'</div></div>';
+  setHint("Look!");
+  (first?say("Let's build a sentence!").then(function(){return wait(250);}):wait(350))
+    .then(function(){ if(!bLive(s)||BD.done)return; lightSlots(); return say(s.text,S.rate*0.9); })
+    .then(function(){ if(!bLive(s)||BD.done)return; BD.busy=false; askSlot(); });
+}
+function lightSlots(){
+  var sl=[].slice.call(document.querySelectorAll(".bslot")), s=BD.s, t=0; if(!s)return;
+  sl.forEach(function(el,i){ var n=s.parts[i].w.split(" ").length, d=n*430/S.rate*0.85;
+    setTimeout(function(){el.classList.add("lit"); setTimeout(function(){el.classList.remove("lit");},Math.max(420,d-60));},t); t+=d; });
+}
+function bWho(s){var w=s.parts[0].w; return w.replace(/^The /,"the ");}
+function bQuestion(p,s){
+  if(p.t==="who")return "Who is it?";
+  if(p.t==="doing")return "What does "+bWho(s)+" do?";
+  if(p.t==="what")return "What does "+bWho(s)+" "+s.v.base+"?";
+  return "Where is "+bWho(s)+"?";
+}
+function askSlot(){
+  var s=BD.s; if(!s||BD.done)return;
+  if(BD.next>=s.parts.length){bFinish();return;}
+  var p=s.parts[BD.next];
+  [].forEach.call(document.querySelectorAll(".bslot"),function(el,i){el.classList.toggle("now",i===BD.next);});
+  setHint(WT[p.t].q);
+  clearTimeout(BD.hintT);
+  say(bQuestion(p,s)).then(function(){ if(!bLive(s)||BD.done)return; clearTimeout(BD.hintT); BD.hintT=setTimeout(function(){bHint(true);},6000); });
+}
+function bHint(speak){
+  var s=BD.s; if(!s||BD.done)return;
+  var k=BD.tiles.findIndex(function(t){return t.slot===BD.next;}), el=document.querySelector('.bt[data-tile="'+k+'"]'); if(!el)return;
+  el.classList.add("hint");
+  if(speak)say(BD.tiles[k].p.w);
+}
+function tapTile(k){
+  var s=BD.s, t=BD.tiles[k]; if(!s||!t||t.used||BD.done)return;
+  var el=document.querySelector('.bt[data-tile="'+k+'"]');
+  if(BD.busy)return;
+  if(t.slot!==BD.next){
+    // errorless: no "wrong", it just wiggles and the right tile lights up
+    BD.miss++; el.classList.remove("nope"); void el.offsetWidth; el.classList.add("nope"); sndTap();
+    clearTimeout(BD.hintT); bHint(false); say(WT[s.parts[BD.next].t].q); return;
+  }
+  t.used=true; BD.busy=true; clearTimeout(BD.hintT); sndBlock(BD.next+1);
+  var slot=document.querySelector('.bslot[data-slot="'+BD.next+'"]');
+  bFly(el,slot,t.p);
+  wait(460).then(function(){ if(!bLive(s))return; return say(t.p.w); })
+    .then(function(){ if(!bLive(s)||BD.done)return; BD.next++; BD.busy=false; askSlot(); });
+}
+function bFly(el,slot,p){
+  el.classList.remove("hint");
+  if(el&&slot){
+    var r0=el.getBoundingClientRect(), r1=slot.getBoundingClientRect();
+    var f=el.cloneNode(true); f.className="bt b-fly"; f.removeAttribute("data-tile");
+    f.style.left=r0.left+"px"; f.style.top=r0.top+"px"; f.style.width=r0.width+"px"; f.style.height=r0.height+"px"; f.style.margin="0";
+    document.body.appendChild(f);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.transform="translate("+(r1.left+r1.width/2-(r0.left+r0.width/2))+"px,"+(r1.top+r1.height/2-(r0.top+r0.height/2))+"px)";});});
+    setTimeout(function(){f.remove(); bFill(slot,p);},450);
+  }
+  if(el)el.classList.add("used");
+}
+function bFill(slot,p){ if(!slot)return; slot.classList.remove("now"); slot.classList.add("filled"); slot.innerHTML=tileInner(p); }
+function bFinish(){
+  var s=BD.s; BD.done=true; clearTimeout(BD.hintT);
+  [].forEach.call(document.querySelectorAll(".bslot"),function(el){el.classList.remove("now");});
+  // tiles that were not needed fade away so only his sentence is left
+  var bt=document.getElementById("bTiles"); if(bt)bt.classList.add("gone");
+  sndChime(); setHint("You built it!");
+  say("You built it!").then(function(){ if(!bLive(s))return; prompt(s.text,"Now you say it.",{colors:bColors(s),ask:"What is happening?"}); });
+}
+function bHop(){var sc=document.querySelector(".bs-scene"); if(sc){sc.classList.remove("hop"); void sc.offsetWidth; sc.classList.add("hop");}}
+function buildSaid(){
+  var s=BD.s; if(!s)return;
+  var five=addStar(), up=wordWin(), pr=praise(); setHint(pr); bHop(); sndBoing();
+  lightSlots();
+  say(pr).then(function(){return celebrate(up,five);}).then(function(){ if(bLive(s))buildNext(); });
+}
+function buildSkip(){
+  var s=BD.s; if(mode!=="build"||!s)return;
+  clearTimeout(BD.hintT); stopVoice(); BD.skips++;
+  if(!BD.done){
+    // fill in the rest for him so he still sees and hears the whole sentence
+    BD.done=true;
+    s.parts.forEach(function(p,i){ if(i>=BD.next)bFill(document.querySelector('.bslot[data-slot="'+i+'"]'),p); });
+    var bt=document.getElementById("bTiles"); if(bt)bt.classList.add("gone");
+    setHint("Next one!"); lightSlots();
+    say(s.text,S.rate*0.9).then(function(){return wait(400);}).then(function(){ if(bLive(s))buildNext(); });
+  }else{ setHint("Next one!"); wait(400).then(function(){ if(bLive(s))buildNext(); }); }
+}
+function buildNext(){
+  if(mode!=="build")return;
+  if(BD.miss>=3)BD.skips++;   // lots of wrong taps counts like a skip when deciding the level
+  BD.round++;
+  var pg=document.querySelector("#stage .progress"); if(pg)pg.outerHTML=progressHTML(BD.round,5);
+  if(BD.round>=5){ var more=levelUp("build",BD.skips); BD.round=0; BD.skips=0; confetti(30);
+    return bigParty(more?"Level up!":"Great sentences!").then(function(){ if(mode==="build")buildRound(false); }); }
+  buildRound(false);
+}
+function bSay(){ var s=BD.s; if(!s||mode!=="build")return; stopVoice(); bHop(); lightSlots(); say(s.text,S.rate*0.9); }
+function bSlotSay(i){ var s=BD.s; if(!s)return; var el=document.querySelector('.bslot[data-slot="'+i+'"]'); if(el&&el.classList.contains("filled"))say(s.parts[i].w); }
+
 /* ---------- STICKER BOOK: a new sticker every 10 stars ---------- */
 var STICKERS=[["rocket","a rocket"],["duck","a duck"],["rainbow","a rainbow"],["car","a car"],["balloon","a balloon"],["cat","a cat"],["moon","a moon"],["fish","a fish"],["flower","a flower"],["train","a train"],["sun","a sun"],["boat","a boat"],["tree","a tree"],["heart","a heart"],["star","a star"],["present","a present"],["apple","an apple"],["ball","a ball"],["banana","a banana"],["cookie","a cookie"],["grapes","grapes"],["carrot","a carrot"],["cheese","cheese"],["block","a block"]].map(function(x){return {w:x[0],a:x[1]};});
 function meterHTML(){var o='<span class="meter" aria-hidden="true">', on=S.stars%10; for(var i=0;i<10;i++)o+='<i class="'+(i<on?"on":"")+'"></i>'; return o+'</span>';}
@@ -1107,7 +1360,7 @@ function grownups(){
   stopVoice(); micStop(); clearTimeout(talk.revealT);
   var back=h('<div class="sheet-back" id="sheet"><div class="sheet" role="dialog" aria-label="Grown-up settings">'+
     '<h2>For grown-ups</h2>'+
-    '<p><b>Try first</b> makes it harder: for words he already knows, the game asks a question and waits for Brendan to answer by himself. The words stay hidden for 7 seconds, then the game helps. Saying it by himself earns 2 stars. <b>Moko Asks</b> practices answering questions and talking with someone: hi, how are you, your name, thank you and bye.</p><p>With <b>Listen for his voice</b> on, the game waits until it hears Brendan try the words, then moves on by itself. Any real try counts, it doesn&rsquo;t need to be perfect. You can still press and hold <b>He said it!</b> for him. Skip moves on without a star. In Feed Moko, Moko asks a question and Brendan answers, which is practice for back-and-forth talking.</p>'+
+    '<p><b>Try first</b> makes it harder: for words he already knows, the game asks a question and waits for Brendan to answer by himself. The words stay hidden for 7 seconds, then the game helps. Saying it by himself earns 2 stars. <b>Moko Asks</b> practices answering questions and talking with someone: hi, how are you, your name, thank you and bye.</p><p>With <b>Listen for his voice</b> on, the game waits until it hears Brendan try the words, then moves on by itself. Any real try counts, it doesn&rsquo;t need to be perfect. You can still press and hold <b>He said it!</b> for him. Skip moves on without a star. In Feed Moko, Moko asks a question and Brendan answers, which is practice for back-and-forth talking.</p><p><b>Build a Sentence</b> practices word order. Each word type has its own color: <b>who</b> is orange, <b>doing</b> is yellow, <b>what</b> is green and <b>where</b> is blue. The game says the sentence, Brendan puts the picture words in the boxes from left to right, then says the whole sentence. Only the right word fits the glowing box, so he never builds it wrong. It grows from 2 words (&ldquo;Moko eats.&rdquo;) to 3, then 4 (&ldquo;The cat eats a cookie on the moon.&rdquo;), and later adds extra words that don&rsquo;t belong.</p>'+
     '<div class="opt"><label>How many words to say</label>'+seg("level",S.level,[[1,"1 word","three"],[2,"2 words","three blocks"],[3,"Short sentence","Look, three blocks!"],[4,"Long sentence","I made three blue blocks!"]])+'</div>'+
     '<div class="opt"><label>Help with the words</label>'+seg("help",S.help,[["always","Say it first","he copies the game"],["known","Try first","when he knows the words"],["try","Always try first","hardest"]])+'</div>'+
     '<div class="opt"><label>Listen for his voice</label>'+seg("listen",S.listen,[[true,"On","moves on when he tries"],[false,"Off","grown-up taps He said it!"]])+'<p class="mic-note" id="micNote">'+micNoteText()+'</p></div>'+
@@ -1132,12 +1385,12 @@ function closeSheet(){
   var s=document.getElementById("sheet"); if(s)s.remove();
   var n=document.getElementById("starN"); if(n)n.textContent=S.stars;
   if(mode==="count")countRound(); else if(mode==="face"&&F.step<PARTS.length)faceStep(false);
-  else if(mode==="match")matchBoard(); else if(mode==="feed")feedTurn(); else if(mode==="sort")sortNext(); else if(mode==="ask"&&!AK.busy)askTurn(false);
+  else if(mode==="match")matchBoard(); else if(mode==="feed")feedTurn(); else if(mode==="sort")sortNext(); else if(mode==="ask"&&!AK.busy)askTurn(false); else if(mode==="build")buildRound(false);
 }
 
 /* ---------- He said it / Skip ---------- */
-function doSaid(){ if(!talk.ready)return; talk.ready=false; clearTimeout(talk.revealT); micStop(); talk.lastSelf=talk.self; talk.self=false; noteKnown(talk.phrase,talk.lastSelf); var t=document.getElementById("said"); if(t)t.disabled=true; if(mode==="count")countSaid(); else if(mode==="face")faceSaid(); else if(mode==="match")matchSaid(); else if(mode==="feed")feedSaid(); else if(mode==="sort")sortSaid(); else if(mode==="ask")askSaid(); }
-function doSkip(){ micStop(); clearTimeout(talk.revealT); talk.lastSelf=false; talk.self=false; sndTap(); if(mode==="count"){C.skips++; stopVoice(); countNextRound();} else if(mode==="face"){faceSkip();} else if(mode==="match"){matchSaid(true);} else if(mode==="feed"){feedSaid(true);} else if(mode==="sort"){sortSaid(true);} else if(mode==="ask"){askSkip();} }
+function doSaid(){ if(!talk.ready)return; talk.ready=false; clearTimeout(talk.revealT); micStop(); talk.lastSelf=talk.self; talk.self=false; noteKnown(talk.phrase,talk.lastSelf); var t=document.getElementById("said"); if(t)t.disabled=true; if(mode==="count")countSaid(); else if(mode==="face")faceSaid(); else if(mode==="match")matchSaid(); else if(mode==="feed")feedSaid(); else if(mode==="sort")sortSaid(); else if(mode==="ask")askSaid(); else if(mode==="build")buildSaid(); }
+function doSkip(){ micStop(); clearTimeout(talk.revealT); talk.lastSelf=false; talk.self=false; sndTap(); if(mode==="count"){C.skips++; stopVoice(); countNextRound();} else if(mode==="face"){faceSkip();} else if(mode==="match"){matchSaid(true);} else if(mode==="feed"){feedSaid(true);} else if(mode==="sort"){sortSaid(true);} else if(mode==="ask"){askSkip();} else if(mode==="build"){buildSkip();} }
 var HOLD={timer:0,done:false,el:null};
 document.addEventListener("pointerdown",function(e){
   var t=e.target.closest("#said,#skip"); if(!t||!listenMode()||t.disabled)return;
@@ -1160,6 +1413,10 @@ document.addEventListener("click",function(e){
   if(act==="feed"){sndTap(); micInit(); feedGame(); return;}
   if(act==="sort"){sndTap(); micInit(); sortGame(); return;}
   if(act==="ask"){sndTap(); micInit(); askGame(); return;}
+  if(act==="build"){sndTap(); micInit(); buildGame(); return;}
+  if(act==="bSay"){bSay(); return;}
+  if(t.dataset.tile!=null){tapTile(parseInt(t.dataset.tile,10)); return;}
+  if(t.dataset.slot!=null){bSlotSay(parseInt(t.dataset.slot,10)); return;}
   if(act==="stickers"){sndTap(); stickerBook(); return;}
   if(act==="openBox"){openBox(); return;}
   if(t.dataset.stk!=null){tapSticker(parseInt(t.dataset.stk,10)); return;}
